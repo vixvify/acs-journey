@@ -14,7 +14,7 @@ const isValidCourse = (code, name, credits) => {
     typeof code !== "string" ||
     !code ||
     code.trim().length < 1 ||
-    code.trim.length > 10
+    code.trim().length > 10
   ) {
     return false;
   }
@@ -22,7 +22,7 @@ const isValidCourse = (code, name, credits) => {
     typeof name !== "string" ||
     !name ||
     name.trim().length < 1 ||
-    name.trim.length > 150
+    name.trim().length > 150
   ) {
     return false;
   }
@@ -63,8 +63,9 @@ app.get("/api/courses", async (req, res) => {
 
 app.get("/api/courses/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!isValidNum(id)) {
+    const id = isValidNum(req.params.id);
+
+    if (id === null) {
       return res.status(400).json({ message: "invalid id" });
     }
     const data = await pool.query(
@@ -79,7 +80,7 @@ app.get("/api/courses/:id", async (req, res) => {
       return res.status(404).json({ message: "course not found" });
     }
 
-    return res.status(200).json(data.rows);
+    return res.status(200).json(data.rows[0]);
   } catch (err) {
     console.error(err);
 
@@ -91,7 +92,7 @@ app.get("/api/courses/:id", async (req, res) => {
 
 app.post("/api/courses", async (req, res) => {
   try {
-    const { code, name, credits } = req.body;
+    const { code, name, credits } = req.body ?? {};
 
     if (!isValidCourse(code, name, credits)) {
       return res.status(400).json({ message: "invalid input" });
@@ -101,7 +102,7 @@ app.post("/api/courses", async (req, res) => {
       `SELECT code
        FROM courses
        WHERE code = $1`,
-      [code],
+      [code.trim()],
     );
 
     if (exist_code.rows.length !== 0) {
@@ -127,13 +128,13 @@ app.post("/api/courses", async (req, res) => {
 
 app.put("/api/courses/:id", async (req, res) => {
   try {
-    const { code, name, credits } = req.body;
-    const { id } = req.params;
+    const { code, name, credits } = req.body ?? {};
+    const id = isValidNum(req.params.id);
 
     if (!isValidCourse(code, name, credits)) {
       return res.status(400).json({ message: "invalid input" });
     }
-    if (!isValidNum(id)) {
+    if (id === null) {
       return res.status(400).json({ message: "invalid id" });
     }
 
@@ -153,7 +154,7 @@ app.put("/api/courses/:id", async (req, res) => {
       `SELECT code
        FROM courses
        WHERE code = $1 and id <> $2`,
-      [code, id],
+      [code.trim(), id],
     );
 
     if (exist_code.rows.length !== 0) {
@@ -180,8 +181,8 @@ app.put("/api/courses/:id", async (req, res) => {
 
 app.delete("/api/courses/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!isValidNum(id)) {
+    const id = isValidNum(req.params.id);
+    if (id === null) {
       return res.status(400).json({ message: "invalid id" });
     }
     const data = await pool.query(
@@ -196,7 +197,7 @@ app.delete("/api/courses/:id", async (req, res) => {
       return res.status(404).json({ message: "course not found" });
     }
 
-    const result = await pool.query(
+    await pool.query(
       `DELETE FROM courses
        WHERE id = $1
        RETURNING id`,
