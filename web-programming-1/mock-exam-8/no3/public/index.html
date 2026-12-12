@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Canteen Menu</title>
+  </head>
+  <body>
+    <h1>Canteen Menu</h1>
+
+    <form id="search-form">
+      <label for="keyword">Keyword</label>
+      <input id="keyword" type="text" />
+
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="">All</option>
+        <option value="food">Food</option>
+        <option value="drink">Drink</option>
+        <option value="dessert">Dessert</option>
+      </select>
+
+      <label for="max-price">Maximum price</label>
+      <input id="max-price" type="number" />
+
+      <label>
+        <input id="available" type="checkbox" />
+        Available only
+      </label>
+
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="message"></p>
+
+    <ul id="menu-list"></ul>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
